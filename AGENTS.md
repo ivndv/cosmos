@@ -50,18 +50,18 @@ functions/
 
 ## 5. Arquitectura y flujo de datos
 
-| Dimensión | Valor |
-| :--- | :--- |
-| **Tipo de aplicación** | SPA React (Vite) + BFF serverless (Pages Functions) |
-| **Arquitectura** | SPA + BFF con caché multicapa |
-| **Modelo de datos** | Sin DB; NASA + caché (TanStack Query, Cache API, memoria) |
-| **Renderizado** | CSR (SPA) |
-| **Estado** | TanStack Query + Zustand |
-| **i18n** | No aplica (solo inglés) |
-| **Auth** | No aplica (público) |
-| **Rate limiting** | 30 req/min por IP (memoria) |
-| **Validación** | Manual en el BFF |
-| **Migraciones** | No aplica (sin DB) |
+| Dimensión              | Valor                                                     |
+| :--------------------- | :-------------------------------------------------------- |
+| **Tipo de aplicación** | SPA React (Vite) + BFF serverless (Pages Functions)       |
+| **Arquitectura**       | SPA + BFF con caché multicapa                             |
+| **Modelo de datos**    | Sin DB; NASA + caché (TanStack Query, Cache API, memoria) |
+| **Renderizado**        | CSR (SPA)                                                 |
+| **Estado**             | TanStack Query + Zustand                                  |
+| **i18n**               | No aplica (solo inglés)                                   |
+| **Auth**               | No aplica (público)                                       |
+| **Rate limiting**      | 30 req/min por IP (memoria)                               |
+| **Validación**         | Manual en el BFF                                          |
+| **Migraciones**        | No aplica (sin DB)                                        |
 
 ### 5.1 Flujo de datos
 
@@ -144,7 +144,7 @@ bun run test:e2e
 
 - Español en código, rutas, componentes y comentarios.
 - Tipado estricto: sin `any`; interfaces explícitas.
-- Comentarios de una línea explicando el *por qué*.
+- Comentarios de una línea explicando el _por qué_.
 
 ### 8.3 Qué NO hacer
 
