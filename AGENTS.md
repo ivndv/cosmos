@@ -2,11 +2,15 @@
 
 ## 1. Visión general
 
-Explora el universo con imágenes astronómicas, noticias y sistema solar.
+**Cosmos** es una SPA para explorar el universo con imágenes astronómicas, noticias y sistema solar.
+
+- **Propósito:** explorar imágenes astronómicas, noticias y datos del sistema solar en una interfaz rápida, atractiva y responsive.
+- **Dominio en producción:** [https://cosmos.liuma.app](https://cosmos.liuma.app)
+- **Repositorio:** [https://github.com/ivndv/cosmos](https://github.com/ivndv/cosmos)
 
 ## 2. Antes de tocar código
 
-- Lee `docs/DOCUMENTACION.md` — arquitectura, API de NASA, R2 y reglas.
+- Lee `docs/diseno-y-arquitectura.md` — arquitectura, API de NASA, R2 y reglas.
 - Lee `README.md` para el panorama general.
 
 **CodeGraph** (índice de símbolos del repo): usa `codegraph_explore` (`query`, `maxFiles`, `projectPath`) antes de un grep masivo o de leer varios archivos; devuelve fuente verbatim, rutas de llamada e impacto.
@@ -46,20 +50,25 @@ functions/
 
 ## 5. Arquitectura y flujo de datos
 
-### 5.1 SPA y BFF
+| Dimensión | Valor |
+| :--- | :--- |
+| **Tipo de aplicación** | SPA React (Vite) + BFF serverless (Pages Functions) |
+| **Arquitectura** | SPA + BFF con caché multicapa |
+| **Modelo de datos** | Sin DB; NASA + caché (TanStack Query, Cache API, memoria) |
+| **Renderizado** | CSR (SPA) |
+| **Estado** | TanStack Query + Zustand |
+| **i18n** | No aplica (solo inglés) |
+| **Auth** | No aplica (público) |
+| **Rate limiting** | 30 req/min por IP (memoria) |
+| **Validación** | Manual en el BFF |
+| **Migraciones** | No aplica (sin DB) |
+
+### 5.1 Flujo de datos
 
 - La SPA React + Vite se sirve desde Cloudflare Pages usando `dist/`.
 - El BFF (`functions/api/[[route]].js`) concentra la comunicación con NASA, la validación de parámetros, el rate limit y la caché.
 
-### 5.2 Caché y límites
-
-- **TanStack Query:** 1 h de `staleTime`, 6 h de `gcTime`, dedupe por `queryKey`.
-- **Cache API:** APOD hasta medianoche (clave `apod:YYYY-MM-DD`), galería 1 h.
-- **Memoria del isolate:** respaldo y segunda lectura.
-- **Rate limit:** 30 req/min por IP, en memoria del isolate.
-- **Navegador:** la API no manda `Cache-Control` a propósito; TanStack cubre la sesión.
-
-### 5.3 Endpoints
+### 5.2 Endpoints
 
 | Ruta                                         | Qué hace         |
 | :------------------------------------------- | :--------------- |
@@ -127,11 +136,17 @@ bun run test:e2e
 
 ## 8. Convenciones y reglas críticas
 
-### 8.1 Idioma y estilo
+### 8.1 Ejecución de checks
+
+- No ejecutar tests ni linter de forma reactiva tras cada cambio; acumula los cambios y corre todo una sola vez al final.
+
+### 8.2 Idioma y estilo
 
 - Español en código, rutas, componentes y comentarios.
+- Tipado estricto: sin `any`; interfaces explícitas.
+- Comentarios de una línea explicando el *por qué*.
 
-### 8.2 Qué NO hacer
+### 8.3 Qué NO hacer
 
 - No modificar endpoints fuera de la whitelist de NASA sin actualizar validadores y CSP.
 - No mover lógica de caché o rate limit al route: vive en `_middleware` y sus stores.
@@ -142,3 +157,10 @@ bun run test:e2e
 - **Flujo de ramas:** desarrollo en `develop`; merge a `main` solo tras aprobación.
 - **Mensajes de commit:** _Conventional Commits_ en minúsculas y español (`feat: ...`, `fix: ...`, `chore: ...`).
 - **Despliegue:** Cloudflare Pages sirve `dist/` y las Pages Functions; la configuración vive en `wrangler.jsonc`.
+
+## 10. CI/CD
+
+- **Disparadores:** `push` y `pull_request` a `main`/`develop`; `concurrency` con cancelación de ejecuciones previas.
+- **Jobs (`.github/workflows/ci-cd.yml`):** `lint` → `unit` → `deploy`.
+  - `deploy` publica en **Cloudflare Pages** (`wrangler pages deploy dist/ --project-name=cosmos --branch=main`) solo en `push` a `main` y con todo verde.
+- **Escaneo de secretos:** `gitleaks` (workflow reutilizable `ivndv/.github`).
