@@ -89,7 +89,7 @@ jobs:
       # 4. Guarda reportes, trazas y capturas de pantalla solo si algún test falló
       - name: Subir resultados E2E si falla
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
           path: |
@@ -100,7 +100,7 @@ jobs:
       # 5. Almacena la carpeta dist compilada durante los tests para reutilizarla en deploy
       - name: Subir dist para deploy
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-e2e
           path: dist/
@@ -126,7 +126,7 @@ jobs:
 
       # 3. Descarga el build precompilado generado en el paso de E2E
       - name: Bajar dist desde e2e (artifact)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist-e2e
           path: dist/

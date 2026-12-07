@@ -11,7 +11,7 @@ runs:
 
     # 2. Restaura la caché del navegador Chromium de Playwright en ~/.cache/ms-playwright
     - name: Cache Playwright browsers
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/.cache/ms-playwright
         key: ${{ runner.os }}-playwright-${{ hashFiles('bun.lock') }}
