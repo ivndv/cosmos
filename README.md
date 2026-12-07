@@ -36,7 +36,6 @@ Aplicación web moderna e interactiva diseñada para explorar y descubrir los mi
 - **Herramientas**: Bun, Biome, TypeScript
 - **Infra**: Cloudflare Pages
 
-
 ## Despliegue
 
 La aplicación está construida para ser sumamente ligera y se encuentra desplegada de forma global a través de Cloudflare Pages. Puedes usarla directamente aquí: [Cosmos](https://cosmos.liuma.app/)
