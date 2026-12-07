@@ -25,7 +25,13 @@ test.describe("Galería Espacial E2E", () => {
 			await route.fulfill({
 				status: 200,
 				contentType: "application/json",
-				body: JSON.stringify(mockApodItems),
+				body: JSON.stringify({
+					images: mockApodItems,
+					totalHits: mockApodItems.length,
+					page: 1,
+					pageSize: 24,
+					limitado: false,
+				}),
 			});
 		});
 	});
@@ -40,10 +46,9 @@ test.describe("Galería Espacial E2E", () => {
 		).toBeVisible();
 
 		// 2. Comprueba que las tarjetas de imagen estén visibles
-		const primeraTarjeta = page
-			.locator('div[role="button"]')
-			.filter({ hasText: mockApodItems[0].title })
-			.first();
+		const primeraTarjeta = page.getByRole("button", {
+			name: `Ver ${mockApodItems[0].title}`,
+		});
 		await expect(primeraTarjeta).toBeVisible();
 
 		// 3. Hace clic en la tarjeta para abrir el modal explicativo
@@ -65,10 +70,9 @@ test.describe("Galería Espacial E2E", () => {
 	test("cierra el modal al presionar la tecla Escape", async ({ page }) => {
 		// 1. Navega y abre el modal
 		await page.goto("/galería-espacial");
-		const primeraTarjeta = page
-			.locator('div[role="button"]')
-			.filter({ hasText: mockApodItems[0].title })
-			.first();
+		const primeraTarjeta = page.getByRole("button", {
+			name: `Ver ${mockApodItems[0].title}`,
+		});
 		await primeraTarjeta.click();
 		await expect(page.getByRole("button", { name: "Cerrar" })).toBeVisible();
 
@@ -81,28 +85,32 @@ test.describe("Galería Espacial E2E", () => {
 		).not.toBeVisible();
 	});
 
-	test("permite dar like y guardar una imagen actualizando la sección de Guardadas", async ({
-		page,
-	}) => {
-		// 1. Navega a la galería
+	test("permite navegar entre imágenes dentro del modal", async ({ page }) => {
+		// 1. Navega a la galería y abre el modal de la primera imagen
 		await page.goto("/galería-espacial");
-
-		// 2. Hace clic en el botón de Me gusta
-		const botonLike = page.locator('button[aria-label="Me gusta"]').first();
-		await expect(botonLike).toBeVisible();
-		await botonLike.click();
-
-		// 3. Hace clic en el botón de Guardar
-		const botonGuardar = page.locator('button[aria-label="Guardar"]').first();
-		await expect(botonGuardar).toBeVisible();
-		await botonGuardar.click();
-
-		// 4. Comprueba que la sección 'Guardadas' ahora contenga la tarjeta guardada
-		const seccionGuardadas = page.getByRole("region", { name: "Guardadas" });
+		await page
+			.getByRole("button", { name: `Ver ${mockApodItems[0].title}` })
+			.click();
 		await expect(
-			seccionGuardadas
-				.locator('div[role="button"]')
-				.filter({ hasText: mockApodItems[0].title }),
+			page.getByRole("heading", { name: mockApodItems[0].title, level: 2 }),
 		).toBeVisible();
+
+		// 2. Avanza a la siguiente imagen
+		await page.getByRole("button", { name: "Imagen siguiente" }).click();
+		await expect(
+			page.getByRole("heading", { name: mockApodItems[1].title, level: 2 }),
+		).toBeVisible();
+
+		// 3. Retrocede a la imagen anterior
+		await page.getByRole("button", { name: "Imagen anterior" }).click();
+		await expect(
+			page.getByRole("heading", { name: mockApodItems[0].title, level: 2 }),
+		).toBeVisible();
+
+		// 4. Cierra el modal con Escape
+		await page.keyboard.press("Escape");
+		await expect(
+			page.getByRole("button", { name: "Cerrar" }),
+		).not.toBeVisible();
 	});
 });

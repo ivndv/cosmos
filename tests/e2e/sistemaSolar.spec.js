@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Sistema Solar E2E", () => {
-	test("permite explorar cuerpos celestes cambiando entre categorías y navegando el carrusel", async ({
+	test("permite explorar cuerpos celestes cambiando entre categorías y seleccionando cuerpos", async ({
 		page,
 	}) => {
 		// 1. Navega a la vista del Sistema Solar
@@ -20,33 +20,31 @@ test.describe("Sistema Solar E2E", () => {
 
 		// 3. Comprueba que el carrusel muestre el primer planeta (Mercurio)
 		await expect(
-			page.getByRole("heading", { name: "Mercurio", level: 3 }),
+			page.getByRole("heading", { name: "Mercurio", level: 2 }),
 		).toBeVisible();
 
-		// 4. Navega al siguiente cuerpo celeste (Venus) mediante el botón 'Siguiente'
-		const botonSiguiente = page.getByRole("button", { name: "Siguiente" });
-		await botonSiguiente.click();
+		// 4. Navega al siguiente cuerpo celeste (Venus) desde la lista
+		await page.getByRole("button", { name: "Venus", exact: true }).click();
 		await expect(
-			page.getByRole("heading", { name: "Venus", level: 3 }),
+			page.getByRole("heading", { name: "Venus", level: 2 }),
 		).toBeVisible();
 
 		// 5. Navega al siguiente cuerpo celeste (Tierra)
-		await botonSiguiente.click();
+		await page.getByRole("button", { name: "Tierra", exact: true }).click();
 		await expect(
-			page.getByRole("heading", { name: "Tierra", level: 3 }),
+			page.getByRole("heading", { name: "Tierra", level: 2 }),
 		).toBeVisible();
 
-		// 6. Retrocede al planeta anterior (Venus) mediante el botón 'Anterior'
-		const botonAnterior = page.getByRole("button", { name: "Anterior" });
-		await botonAnterior.click();
+		// 6. Retrocede al planeta anterior (Venus) desde la lista
+		await page.getByRole("button", { name: "Venus", exact: true }).click();
 		await expect(
-			page.getByRole("heading", { name: "Venus", level: 3 }),
+			page.getByRole("heading", { name: "Venus", level: 2 }),
 		).toBeVisible();
 
 		// 7. Cambia a la categoría 'lunas' y verifica actualización
 		await page.getByRole("button", { name: "lunas", exact: true }).click();
 		await expect(
-			page.getByRole("heading", { name: "Luna", level: 3 }),
+			page.getByRole("heading", { name: "Luna", level: 2 }),
 		).toBeVisible();
 	});
 });
